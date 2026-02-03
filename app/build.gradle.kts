@@ -5,14 +5,12 @@ plugins {
 
 android {
     namespace = "com.bongdev.counterapp"
-    compileSdk {
-        version = release(36)
-    }
+    compileSdk = 35
 
     defaultConfig {
         applicationId = "com.bongdev.counterapp"
         minSdk = 28
-        targetSdk = 36
+        targetSdk = 35
         versionCode = 1
         versionName = "1.0"
 
@@ -49,10 +47,17 @@ dependencies {
 
     // ViewModel
     implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.4")
-// LiveData
+    // LiveData
     implementation("androidx.lifecycle:lifecycle-livedata-ktx:2.8.4")
-// (Optional but recommended) Lifecycle runtime
+    // Lifecycle runtime
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.4")
-
     implementation("androidx.activity:activity-ktx:1.8.2")
+    
+    // Retrofit for networking
+    implementation("com.squareup.retrofit2:retrofit:2.9.0")
+    implementation("com.squareup.retrofit2:converter-gson:2.9.0")
+    
+    // Coroutines
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.7.3")
 }

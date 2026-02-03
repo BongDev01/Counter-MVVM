@@ -1,24 +1,25 @@
 package com.bongdev.counterapp
 
 import android.os.Bundle
-import android.widget.Button
+import android.view.View
+import android.widget.ListView
+import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.lifecycle.ViewModel
+import com.bongdev.counterapp.adapter.PostAdapter
+import com.bongdev.counterapp.viewmodel.PostViewModel
 
 class MainActivity : AppCompatActivity() {
-    lateinit var countTxt: TextView
-    lateinit var countTxtViewModel: TextView
-    lateinit var countTxtLive: TextView
-    lateinit var increaseBtn: Button
-
-    private val counterViewModel: CounterViewModel by viewModels()
-
-    var count: Int = 0
+    private lateinit var postsListView: ListView
+    private lateinit var progressBar: ProgressBar
+    private lateinit var errorText: TextView
+    
+    private val postViewModel: PostViewModel by viewModels()
+    
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -28,31 +29,41 @@ class MainActivity : AppCompatActivity() {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
-
-        countTxt = findViewById(R.id.countTxt)
-        increaseBtn = findViewById(R.id.increaseBtn)
-        countTxtViewModel = findViewById(R.id.countTxtViewModel)
-        countTxtLive = findViewById(R.id.countTxtLive)
-
-        countTxt.text="Normal count $count"
-        countTxtViewModel.text = "ViewModel Count ${counterViewModel.count}"
-
-            //we are creating observer
-        counterViewModel.countNumber.observe(this){
-           count -> countTxtLive.text="Live Count $count"
-
+        
+        // Initialize views
+        postsListView = findViewById(R.id.postsListView)
+        progressBar = findViewById(R.id.progressBar)
+        errorText = findViewById(R.id.errorText)
+        
+        // Observe ViewModel data
+        observeViewModel()
+    }
+    
+    private fun observeViewModel() {
+        // Observe posts data
+        postViewModel.posts.observe(this) { posts ->
+            if (posts.isNotEmpty()) {
+                val adapter = PostAdapter(this, posts)
+                postsListView.adapter = adapter
+                postsListView.visibility = View.VISIBLE
+            }
         }
-
-
-
-
-        increaseBtn.setOnClickListener {
-            count++
-            counterViewModel.count++
-            counterViewModel.increment()
-            countTxt.text= "Normal count $count"
-            countTxtViewModel.text="ViewModel Count ${counterViewModel.count}"
+        
+        // Observe loading state
+        postViewModel.isLoading.observe(this) { isLoading ->
+            progressBar.visibility = if (isLoading) View.VISIBLE else View.GONE
+            postsListView.visibility = if (isLoading) View.GONE else View.VISIBLE
         }
-
+        
+        // Observe error state
+        postViewModel.error.observe(this) { error ->
+            if (error != null) {
+                errorText.text = error
+                errorText.visibility = View.VISIBLE
+                postsListView.visibility = View.GONE
+            } else {
+                errorText.visibility = View.GONE
+            }
+        }
     }
 }
